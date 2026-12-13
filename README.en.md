@@ -93,19 +93,36 @@ Full numbers and analysis: [`docs/results.md`](docs/results.md). Per-case figure
 ## Project layout
 
 ```
-agents/definitions.json  model and system instructions of the four agents
-setup_agents.py          create or update the agents in Foundry from that file
-triage/                  pipeline, validation, run records, export (only foundry.py needs the cloud SDK)
-tests/                   offline tests and a fake agent
-run_alert_triage.py      run one batch
-run_alert_triage_test.py demo of a review that is not released
-export_handoff_excel.py  export
-eval_cases.py            fixed-case regression
-eval_injection.py        correction path
-eval_compare.py          single-agent baseline
-call_correlation.py      connection check
-docs/                    results, reproduction guide, raw eval output, charts, screenshots
-.github/workflows/       GitHub Actions: offline tests on Ubuntu and Windows
+alert-triage-multi-agent/
+├── .github/workflows/        # offline tests on Ubuntu and Windows
+├── agents/
+│   └── definitions.json      # model and system instructions of the four agents
+├── triage/
+│   ├── app.py                # wires pipeline, run records and the cloud connection
+│   ├── config.py             # local settings
+│   ├── source.py             # simulated source data and parsing
+│   ├── prompts.py            # message templates for the agents
+│   ├── pipeline.py           # correlate, review, register and release decisions
+│   ├── review.py             # review reply validation
+│   ├── draft.py              # handoff draft
+│   ├── runstore.py           # run records
+│   ├── export.py             # Excel export and checks
+│   └── foundry.py            # Foundry connection (only module needing the cloud SDK)
+├── tests/                    # offline tests and a fake agent
+├── docs/
+│   ├── results.md            # results and analysis
+│   ├── reproduce.md          # reproduction guide
+│   ├── eval/                 # raw evaluation output
+│   ├── charts/               # charts and plotting script
+│   └── screenshots/          # captured runs
+├── setup_agents.py           # create or update the agents
+├── run_alert_triage.py       # run one batch
+├── run_alert_triage_test.py  # demo of a review that is not released
+├── export_handoff_excel.py   # export to Excel
+├── eval_cases.py             # fixed-case regression
+├── eval_injection.py         # injected wrong-group test
+├── eval_compare.py           # single-agent baseline
+└── call_correlation.py       # connection check
 ```
 
 ## License

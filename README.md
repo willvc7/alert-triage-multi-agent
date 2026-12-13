@@ -93,19 +93,36 @@ Agent 之間不直接對話，每次交接都經過 Python，前一步的輸出�
 ## 專案結構
 
 ```
-agents/definitions.json  四個 Agent 的模型與系統指示
-setup_agents.py          依定義檔在 Foundry 建立或更新 Agent
-triage/                  流程、校驗、執行紀錄、匯出（只有 foundry.py 依賴雲端 SDK）
-tests/                   離線測試與假 Agent
-run_alert_triage.py      執行一批
-run_alert_triage_test.py 示範審核不放行
-export_handoff_excel.py  匯出
-eval_cases.py            固定案例回歸
-eval_injection.py        「修正」路徑
-eval_compare.py          單一 Agent 對照
-call_correlation.py      連線檢查
-docs/                    測試結果、重現指南、評測原始輸出、圖表、截圖
-.github/workflows/       GitHub Actions：Ubuntu 與 Windows 離線測試
+alert-triage-multi-agent/
+├── .github/workflows/        # Ubuntu 與 Windows 的離線測試
+├── agents/
+│   └── definitions.json      # 四個 Agent 的模型與系統指示
+├── triage/
+│   ├── app.py                # 串接流程、執行紀錄與雲端連線
+│   ├── config.py             # 本機設定
+│   ├── source.py             # 模擬原始資料與解析
+│   ├── prompts.py            # 送給 Agent 的訊息範本
+│   ├── pipeline.py           # 研判、審核、登錄與放行判斷
+│   ├── review.py             # 審核回覆校驗
+│   ├── draft.py              # 交接草稿
+│   ├── runstore.py           # 執行紀錄
+│   ├── export.py             # Excel 匯出與核對
+│   └── foundry.py            # Foundry 連線（唯一依賴雲端 SDK）
+├── tests/                    # 離線測試與假 Agent
+├── docs/
+│   ├── results.md            # 測試結果與分析
+│   ├── reproduce.md          # 重現指南
+│   ├── eval/                 # 評測原始輸出
+│   ├── charts/               # 圖表與繪圖腳本
+│   └── screenshots/          # 執行畫面
+├── setup_agents.py           # 建立或更新 Agent
+├── run_alert_triage.py       # 執行一批
+├── run_alert_triage_test.py  # 示範審核不放行
+├── export_handoff_excel.py   # 匯出 Excel
+├── eval_cases.py             # 固定案例回歸
+├── eval_injection.py         # 注入錯誤分組測試
+├── eval_compare.py           # 單一 Agent 對照
+└── call_correlation.py       # 連線檢查
 ```
 
 ## 授權
