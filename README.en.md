@@ -4,13 +4,13 @@
 
 When alerts pile up, the on-call engineer has to compare environments, arrival times and service dependencies, then write a handoff note. In this prototype AI agents propose how to triage the alerts, code checks decide what may pass, and a person confirms before anything is written to Excel.
 
-All alerts and service names are simulated. This is a course final project running locally, not a production system.
+All alerts and service names are simulated. This prototype was built while taking part in Microsoft Agent-A-Thon Level 3 (Architect). It runs locally and is not a production system.
 
 ## Summary
 
 | Item | Description |
 | --- | --- |
-| Main finding | A three-agent split and a single agent are about equally accurate; the safety comes from the code checks, not from the number of agents |
+| Main finding | Splitting into three agents brought no clear accuracy gain at a higher cost; code checks, not the number of agents, decide what is released |
 | Stack | Python 3.13, Microsoft Foundry (Azure AI Projects SDK, model-router), openpyxl, unittest, uv, GitHub Actions |
 | My part | Designed the agent split and system instructions; wrote the review JSON validator; built the run records and export checks; designed the fixed-case, fault-injection and single-agent evaluations; managed agent definitions with a script |
 
@@ -36,9 +36,9 @@ The agents never talk to each other directly. Every handoff goes through Python,
 | Handoff table | Code produces category, group, next action, evidence IDs and program reminders; the registration agent only writes the "AI note" |
 | Export | Latest run only; review status and hashes checked, the review validated again, core columns compared row by row; after YES the file is written to a temporary copy and swapped in, with every cell stored as text |
 
-![Export refused after a blocked run](docs/screenshots/r2_b_real_block_refused.png)
+![A wrong category blocked by code, export refused](docs/screenshots/r3_blocked_wrong_category.png)
 
-A real run: the evidence IDs in the review failed validation, no draft was produced, and the export was refused. This one was a false positive in the validator, since fixed and covered by a regression test.
+The correlation agent had listed A04, whose dependency is not yet inventoried, as "insufficient information"; the review agent changed it to "handle separately" and answered "pass", and the current code blocks the batch. The image replays the real replies of 2026-12-10 without calling a model; the category rule did not exist then, and this reply produced a draft.
 
 ## Getting started
 
@@ -65,24 +65,24 @@ The evaluation scripts reuse replies saved locally; see the [reproduction guide]
 
 | Item | Three agents | Single agent |
 | --- | --- | --- |
-| Drafts produced | 13/18 | 15/18 |
+| Drafts produced | 15/18 | 18/18 |
 | Released drafts: wrong / missed merges | 0 / 0 | 0 / 0 |
-| Released drafts: categories correct | 36/36 | 38/39 |
-| Including blocked replies: categories correct | 49/51 | 47/51 |
+| Released drafts: categories correct | 44/44 | 50/51 |
+| Including blocked replies: categories correct | 51/51 | 50/51 |
 | Missing source data released | 0/3 | 0/3 |
-| Per run (median) | 3 calls, 38.0 s, 6,082 tokens | 2 calls, 13.4 s, 3,053 tokens |
+| Per run (median) | 3 calls, 31.4 s, 6,082 tokens | 2 calls, 13.4 s, 3,053 tokens |
 
 ![Outcomes](docs/charts/compare_outcomes.png)
 
-- **Scoring groups alone overstates quality.** In case c1, alert A04 has an uninventoried dependency and should be "insufficient information", yet the single agent marked it "handle separately" 3/3 times and the three-agent pipeline 2/3 times. Code now blocks this.
-- **Splitting into three agents brought no clear accuracy gain**, at about 2.8× the model time and 2.0× the tokens of a single agent. The review step only matters when the step before it gets the groups wrong: all 9 injected grouping errors were corrected (scored on groups only).
+- **Scoring groups alone overstates quality.** In case c1, alert A04 has an uninventoried dependency and should be "insufficient information". Under the old prompt the single agent marked it "handle separately" 3/3 times and the three-agent pipeline 2/3 times, while group scoring showed no error. After adding category scoring, a code rule and the rule in the prompt, a rerun got it right 3/3 for both (a very small sample).
+- **Splitting into three agents brought no clear accuracy gain**, at about 2.3× the model time and 2.0× the tokens of a single agent. The review step only matters when the step before it gets the groups wrong: all 9 injected grouping errors were corrected (scored on groups only).
 
 Full numbers and analysis: [`docs/results.md`](docs/results.md). Per-case figures: [`docs/eval/compare.md`](docs/eval/compare.md). Both are in Chinese.
 
 ## Limitations
 
 - Only 6 self-designed cases; the denominator of 51 is 17 alerts run 3 times each, which are not independent. This is not real-world accuracy.
-- Most of the newer rules were verified by replay; the models have not seen the new prompt, and there was no blind test.
+- Only c1 and c4 were rerun with the current classification rule in the prompt; the other cases replay replies to the old prompt. There was no blind test.
 - The project uses a model-router deployment, so each call may be answered by a different model.
 - Code can confirm that a next action is grounded, not that it is the best one. The review's "pass / corrected" label is unreliable; only each alert's final category counts.
 - Hashes and re-validation catch accidental edits and mixed-up batches, not someone with local write access. YES is a workflow confirmation, not authentication, and does not mean each row was confirmed or the alerts were handled. Production would need signing, named approvals and access control.

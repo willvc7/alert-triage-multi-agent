@@ -99,6 +99,5 @@ uv run --with matplotlib python docs/charts/make_charts.py   # 依 docs/eval/com
 ## 6. 尚未完成
 
 - 建立由工程師標註、且未參與提示調整的案例集。
-- 用現行提示重跑 c1，確認模型能否自行把 A04 分對。
 - 記錄人工修改時間與費用。
 - 依對照結果判斷額外的審核步驟是否值得保留。

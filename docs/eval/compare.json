@@ -2,59 +2,54 @@
  "multi": {
   "label": "三個 Agent",
   "runs": 18,
-  "drafts": 13,
+  "drafts": 15,
   "original_drafts": 15,
   "blocked": [
-   "c1_1（gap_alert_not_insufficient:A04）",
-   "c1_3（gap_alert_not_insufficient:A04）",
    "c2_3（evidence_unrelated:B02）",
    "c4_1（evidence_unrelated:K01、evidence_unrelated:K02）",
    "c5_2（bad_evidence:E01、bad_evidence:E02）"
   ],
-  "blocked_by_new_rules": [
-   "c1_1（gap_alert_not_insufficient:A04）",
-   "c1_3（gap_alert_not_insufficient:A04）"
-  ],
-  "listed": 36,
-  "expected": 36,
+  "blocked_by_new_rules": [],
+  "listed": 44,
+  "expected": 44,
   "wrong": 0,
   "missed": 0,
-  "category_hits": 36,
-  "model_category_hits": 49,
+  "category_hits": 44,
+  "model_category_hits": 51,
   "model_expected": 51,
-  "consistent_cases": 5,
-  "cases_with_2plus_drafts": 5,
+  "consistent_cases": 6,
+  "cases_with_2plus_drafts": 6,
   "no_source": [
    "無法審核",
    "無法審核",
    "無法審核"
   ],
   "no_source_released": 0,
-  "median_seconds": 38.0,
+  "median_seconds": 31.4,
   "median_tokens": 6082.0,
   "median_calls": 3.0,
   "verdicts": {
-   "通過": 13,
-   "修正": 5
+   "通過": 14,
+   "修正": 4
   },
   "models": {
    "grok-4-1-fast-reasoning": 9,
-   "gpt-5-nano-2025-08-07": 6,
+   "gpt-5.4-nano-2026-03-17": 15,
    "gpt-5.6-luna-2026-07-09": 21,
-   "gpt-5.4-nano-2026-03-17": 13,
+   "gpt-5-nano-2025-08-07": 4,
    "gpt-6.1-terra-2026-10-26": 2
   },
   "per_case": {
    "c1": {
     "runs": 3,
-    "drafts": 1,
+    "drafts": 3,
     "original_drafts": 3,
-    "listed": 4,
-    "expected": 4,
+    "listed": 12,
+    "expected": 12,
     "wrong": 0,
     "missed": 0,
-    "category_hits": 4,
-    "model_category_hits": 10,
+    "category_hits": 12,
+    "model_category_hits": 12,
     "model_expected": 12
    },
    "c2": {
@@ -122,27 +117,19 @@
  "single": {
   "label": "單一 Agent",
   "runs": 18,
-  "drafts": 15,
+  "drafts": 18,
   "original_drafts": 18,
-  "blocked": [
-   "c1_1（gap_alert_not_insufficient:A04）",
-   "c1_2（gap_alert_not_insufficient:A04）",
-   "c1_3（gap_alert_not_insufficient:A04）"
-  ],
-  "blocked_by_new_rules": [
-   "c1_1（gap_alert_not_insufficient:A04）",
-   "c1_2（gap_alert_not_insufficient:A04）",
-   "c1_3（gap_alert_not_insufficient:A04）"
-  ],
-  "listed": 39,
-  "expected": 39,
+  "blocked": [],
+  "blocked_by_new_rules": [],
+  "listed": 51,
+  "expected": 51,
   "wrong": 0,
   "missed": 0,
-  "category_hits": 38,
-  "model_category_hits": 47,
+  "category_hits": 50,
+  "model_category_hits": 50,
   "model_expected": 51,
-  "consistent_cases": 4,
-  "cases_with_2plus_drafts": 5,
+  "consistent_cases": 5,
+  "cases_with_2plus_drafts": 6,
   "no_source": [
    "無法審核",
    "無法審核",
@@ -163,14 +150,14 @@
   "per_case": {
    "c1": {
     "runs": 3,
-    "drafts": 0,
+    "drafts": 3,
     "original_drafts": 3,
-    "listed": 0,
-    "expected": 0,
+    "listed": 12,
+    "expected": 12,
     "wrong": 0,
     "missed": 0,
-    "category_hits": 0,
-    "model_category_hits": 9,
+    "category_hits": 12,
+    "model_category_hits": 12,
     "model_expected": 12
    },
    "c2": {

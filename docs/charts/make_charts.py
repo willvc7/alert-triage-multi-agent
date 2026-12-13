@@ -42,10 +42,10 @@ def outcomes():
     fig, (left, right) = plt.subplots(1, 2, figsize=(12, 5), gridspec_kw={"width_ratios": [1, 1]})
     bars(left, ["產出草稿\n（執行當下的規則）", "產出草稿\n（現行規則回放）"],
          {arm: [DATA[arm]["original_drafts"], DATA[arm]["drafts"]] for arm in ARMS})
-    left.set_ylim(0, 20)
+    left.set_ylim(0, 23)  # 上方留給圖例，滿分 18 的長條才不會被蓋住
     left.yaxis.set_major_locator(MaxNLocator(integer=True))
     left.set_ylabel("次數（共 18 次）")
-    left.legend(frameon=False, loc="upper right")
+    left.legend(frameon=False, loc="upper right", ncols=2)
     left.set_title("草稿產出")
 
     # 樣本很小（每組約 40–50 筆告警），長條上同時標筆數，避免幾筆之差看起來像明顯差距
