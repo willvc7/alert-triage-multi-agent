@@ -1,5 +1,5 @@
 {
- "_note": "Foundry 上各 Agent 的定義。setup_agents.py 以這份檔案為準；三個主流程 Agent 的 model、instructions、tools 與 12/9–12/10 實測時 Foundry 上的版本相同（當時的快照只留在本機，未公開），AlertTriageSingleAgent 是單一 Agent 對照組。",
+ "_note": "Foundry 上各 Agent 的定義。setup_agents.py 以這份檔案為準；三個主流程 Agent 的 model、instructions、tools 與實測時 Foundry 上的版本相同，AlertTriageSingleAgent 是單一 Agent 對照組。",
  "agents": {
   "AlertCorrelationAgent": {
    "model": "model-router",

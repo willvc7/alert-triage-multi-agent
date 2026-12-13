@@ -87,13 +87,13 @@ class ValidateReview(unittest.TestCase):
         self.assertEqual(rows[0][REMINDER], "—")
 
     def test_gap_alert_cannot_be_marked_separate(self):
-        """12/12：依賴表尚未盤點的 A04 被標「分開處理」等於排除了關聯；只能是資訊不足（或有共用依賴時一起查）。"""
+        """依賴表尚未盤點的 A04 被標「分開處理」等於排除了關聯；只能是資訊不足（或有共用依賴時一起查）。"""
         review = good_review()
         review["alerts"][3].update(category="分開處理", next_action={"type": "獨立查證", "target": "billing-api"})
         self.assertEqual(validate_review(review, SOURCE), ["gap_alert_not_insufficient:A04"])
 
     def test_alert_ids_that_look_like_dependency_rows_are_refused(self):
-        """12/12：c4 曾用告警 D01，與依賴列 D1 同形。這種原始資料一律不放行。"""
+        """c4 曾用告警 D01，與依賴列 D1 同形。這種原始資料一律不放行。"""
         for alert_id in ("D04", "d04", "D1"):  # 小寫、或與列編號完全相同（證據清單會互相覆蓋）也一樣
             with self.subTest(alert_id):
                 source = SOURCE.replace("A04,", f"{alert_id},")
@@ -136,13 +136,13 @@ class ValidateReview(unittest.TestCase):
         self.assertIsNone(source_problem(SOURCE))
 
     def test_citing_another_alert_of_the_same_group_is_allowed(self):
-        """12/9 實測：審核讓 A01 引用同組的 A02 作為證據，程式曾誤擋；提示的可引用編號本來就包含所有告警。"""
+        """實測：審核讓 A01 引用同組的 A02 作為證據，程式曾誤擋；提示的可引用編號本來就包含所有告警。"""
         review = good_review()
         review["alerts"][0]["evidence_ids"] = ["A01", "A02", "D1"]
         self.assertEqual(validate_review(review, SOURCE), [])
 
     def test_citing_an_alert_outside_the_group_is_refused(self):
-        """12/12 第三方檢查：同環境但無關的告警曾可當證據（A01 引用 billing-api 的 A04），草稿的依據編號會誤導。
+        """同環境但無關的告警曾可當證據（A01 引用 billing-api 的 A04），草稿的依據編號會誤導。
         引用其他告警只限「一起查」的同組成員；自己的告警 ID 一律可引用。"""
         cases = [
             (0, ["A01", "A04", "D1"], "evidence_unrelated:A01"),  # 一起查，引用組外的告警
@@ -155,7 +155,7 @@ class ValidateReview(unittest.TestCase):
                 self.assertEqual(validate_review(review, SOURCE), [expected])
 
     def test_pipe_is_only_refused_in_fields_that_reach_the_handoff_table(self):
-        """12/13 複評：告警類型不會進交接表格（只進提示），真實告警訊息含 | 不應整批拒絕；
+        """告警類型不會進交接表格（只進提示），真實告警訊息含 | 不應整批拒絕；
         服務、環境、依賴列的服務與依賴仍要擋，因為它們會出現在表格或程式產生的查證動作裡。"""
         from triage.source import source_problem
 
@@ -196,7 +196,7 @@ class ValidateReview(unittest.TestCase):
 
 class PromptTemplate(unittest.TestCase):
     def test_format_example_has_no_option_lists_to_copy(self):
-        """12/9 實測：小模型把「A｜B｜C（擇一）」整串照抄成值。範例必須是具體的值，選項另外列出。"""
+        """實測：小模型把「A｜B｜C（擇一）」整串照抄成值。範例必須是具體的值，選項另外列出。"""
         from triage.prompts import REVIEW_FORMAT
 
         example = REVIEW_FORMAT[REVIEW_FORMAT.index("{"):REVIEW_FORMAT.index("規則")]
@@ -212,7 +212,7 @@ class PromptTemplate(unittest.TestCase):
             self.assertNotIn(f'"id": "{real}"', REVIEW_FORMAT)
 
     def test_prompt_states_the_same_target_rule_the_program_checks(self):
-        """12/13 檢查：提示曾寫「target 必須是下方證據中出現的服務名稱」，比程式寬；
+        """提示曾寫「target 必須是下方證據中出現的服務名稱」，比程式寬；
         程式只接受這筆告警自己的服務，或它引用的依賴表列中的服務（例如 A04 指向 orders-api 會被擋）。"""
         from triage.prompts import REVIEW_FORMAT, SINGLE_FORMAT
 
@@ -224,7 +224,7 @@ class PromptTemplate(unittest.TestCase):
             self.assertIn("這筆告警自己的服務，或它在 evidence_ids 引用的依賴表列（D 編號）中的服務", text)
 
     def test_prompt_does_not_demand_rules_the_program_no_longer_checks(self):
-        """12/12：warnings 改由程式產生後，提示不能再要求模型「必須」列出；改為說明分類規則（程式會檢查）。"""
+        """warnings 改由程式產生後，提示不能再要求模型「必須」列出；改為說明分類規則（程式會檢查）。"""
         from triage.prompts import REVIEW_FORMAT, SINGLE_FORMAT
 
         for text in (REVIEW_FORMAT, SINGLE_FORMAT):

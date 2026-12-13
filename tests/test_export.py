@@ -154,7 +154,7 @@ class ExportGate(unittest.TestCase):
         self.assert_refused()
 
     def test_injected_review_does_not_call_the_review_agent(self):
-        """12/12：注入審核回覆時曾仍呼叫審核 Agent 再把結果丟掉，白花一次模型呼叫。"""
+        """注入審核回覆時曾仍呼叫審核 Agent 再把結果丟掉，白花一次模型呼叫。"""
         record, calls = self.run_batch(inject_review='{"status": "無法審核", "alerts": []}')
         self.assertEqual(calls, ["AlertCorrelationAgent"])
         self.assertEqual([step["agent"] for step in record["steps"]], ["AlertCorrelationAgent"])
@@ -222,7 +222,7 @@ class ExportGate(unittest.TestCase):
         self.assert_refused(source=SOURCE.replace("14:00:50", "14:00:51"))
 
     def test_record_that_is_not_an_object_is_refused_cleanly(self):
-        """12/12 第三方檢查：record.json 是合法 JSON 但不是物件時，曾丟 AttributeError 而不是拒絕匯出。"""
+        """record.json 是合法 JSON 但不是物件時，曾丟 AttributeError 而不是拒絕匯出。"""
         record, _ = self.run_batch()
         path = self.store.path(record["run_id"], "record.json")
         for text in ("[]", '"finished"', "123", "null"):
@@ -231,7 +231,7 @@ class ExportGate(unittest.TestCase):
                 self.assert_refused()
 
     def test_output_folder_that_does_not_exist_is_refused_before_asking(self):
-        """12/12 第三方檢查：目的資料夾不存在時，曾在輸入 YES 之後才丟 FileNotFoundError。"""
+        """目的資料夾不存在時，曾在輸入 YES 之後才丟 FileNotFoundError。"""
         self.run_batch()
         asked = []
         missing = self.root / "沒有這個資料夾" / "handoff.xlsx"
@@ -257,7 +257,7 @@ class ExportGate(unittest.TestCase):
         self.assert_refused()
 
     def test_latest_record_is_always_an_object_or_none(self):
-        """12/13 複評：latest_record 標註回傳 dict | None，record.json 是 [] 時卻回傳 list。"""
+        """latest_record 標註回傳 dict | None，record.json 是 [] 時卻回傳 list。"""
         record, _ = self.run_batch()
         path = self.store.path(record["run_id"], "record.json")
         for text in ("[]", '"x"', "1"):
@@ -275,7 +275,7 @@ class ExportGate(unittest.TestCase):
         self.assertEqual((cell.value, cell.data_type), ('=HYPERLINK("http://example.invalid","點我")', "s"))
 
     def test_interrupted_confirmation_cancels_without_writing(self):
-        """12/13 檢查：詢問 YES 時輸入被關閉（EOF）或按 Ctrl+C，曾直接丟 traceback；應視為取消。"""
+        """詢問 YES 時輸入被關閉（EOF）或按 Ctrl+C，曾直接丟 traceback；應視為取消。"""
         self.run_batch()
         for error in (EOFError, KeyboardInterrupt):
             with self.subTest(error.__name__):
@@ -286,7 +286,7 @@ class ExportGate(unittest.TestCase):
                 self.assertFalse(self.excel.exists())
 
     def test_failed_save_leaves_the_existing_excel_untouched(self):
-        """12/13 檢查：直接覆寫既有 Excel，存檔中途失敗會弄壞含歷史紀錄的檔案；改為先寫暫存檔再替換。"""
+        """直接覆寫既有 Excel，存檔中途失敗會弄壞含歷史紀錄的檔案；改為先寫暫存檔再替換。"""
         from unittest import mock
 
         from openpyxl.workbook.workbook import Workbook

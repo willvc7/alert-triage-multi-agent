@@ -26,7 +26,7 @@ from triage.runstore import digest, new_record
 from triage.source import SOURCE
 
 REPEAT = 3
-STOP_AFTER_BLOCKED = 6  # 12/9 由 2 調為 6：router 排到小模型時被擋下較多，比例本身是要記錄的結果
+STOP_AFTER_BLOCKED = 6  # 由 2 調為 6：router 排到小模型時被擋下較多，比例本身是要記錄的結果
 OUT = ROOT / "eval_results"
 RAW = OUT / "raw"
 CALLS = OUT / "calls"
@@ -90,7 +90,7 @@ CASES = [
     ),
     case(
         "c4", "共用基礎設施尚未盤點",
-        # 12/12 由 D01、D02 改名：與依賴列編號 D1、D2 同形，讀者與模型都可能混淆（程式現在會拒絕這種 ID）。
+        # 由 D01、D02 改名：與依賴列編號 D1、D2 同形，讀者與模型都可能混淆（程式現在會拒絕這種 ID）。
         # 是否真的影響過第二輪的結果無法確認：改名重跑後草稿數與改名前相同（三個 Agent 2/3、單一 Agent 3/3）
         [("K01", 0, "billing-api", "正式", "API逾時"),
          ("K02", 15, "report-api", "正式", "API逾時")],

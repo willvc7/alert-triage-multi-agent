@@ -14,7 +14,7 @@ ENTRY_SCRIPTS = ["run_alert_triage.py", "run_alert_triage_test.py", "export_hand
 
 class Utf8Console(unittest.TestCase):
     def test_text_outside_big5_can_be_printed_after_setup(self):
-        """12/13 檢查：模型回覆含簡體字或 emoji、輸出又被導向時，曾丟 UnicodeEncodeError，
+        """模型回覆含簡體字或 emoji、輸出又被導向時，曾丟 UnicodeEncodeError，
         把已產生草稿的批次標成出錯而不能匯出。"""
         raw = io.BytesIO()
         stream = io.TextIOWrapper(raw, encoding="cp950")

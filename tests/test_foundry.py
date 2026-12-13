@@ -49,7 +49,7 @@ def opener(client):
 
 
 class Cleanup(unittest.TestCase):
-    """12/13 M6：每次呼叫建立的對話（含告警內容）曾一直留在 Foundry，沒有刪除。"""
+    """每次呼叫建立的對話（含告警內容）曾一直留在 Foundry，沒有刪除。"""
 
     def ask(self, client):
         return foundry.make_ask(opener(client))("AlertReviewAgent", "訊息")
@@ -95,7 +95,7 @@ class Cleanup(unittest.TestCase):
 
 class ClientOptions(unittest.TestCase):
     def test_every_client_gets_an_explicit_timeout_and_retry_limit(self):
-        """openai 用戶端預設單次等 600 秒、重試 2 次（最壞約 30 分鐘）；12/9 曾有一次呼叫 789 秒。"""
+        """openai 用戶端預設單次等 600 秒、重試 2 次（最壞約 30 分鐘）；實測曾有一次呼叫 789 秒。"""
         self.assertLessEqual(foundry.TIMEOUT_SECONDS, 300)
         self.assertLessEqual(foundry.MAX_RETRIES, 2)
         project = mock.MagicMock()
