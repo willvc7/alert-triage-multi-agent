@@ -38,7 +38,7 @@ The agents never talk to each other directly. Every handoff goes through Python,
 
 ![A wrong category blocked by code, export refused](docs/screenshots/r3_blocked_wrong_category.png)
 
-The correlation agent had listed A04, whose dependency is not yet inventoried, as "insufficient information"; the review agent changed it to "handle separately" and answered "pass", and the current code blocks the batch. The image replays the real replies of 2026-12-10 without calling a model; the category rule did not exist then, and this reply produced a draft.
+The correlation agent had listed A04, whose dependency is not yet inventoried, as "insufficient information"; the review agent changed it to "handle separately" and answered "pass", and the current code blocks the batch. The replies came from real model calls on 2026-12-10, and the image replays them through the current code; the category rule did not exist then, and this reply produced a draft.
 
 ## Getting started
 
