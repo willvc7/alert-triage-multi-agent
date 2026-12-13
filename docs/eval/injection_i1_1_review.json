@@ -1,0 +1,46 @@
+{
+ "record": {
+  "run_id": "20261209-145844-1d1bc9",
+  "started_at": "2026-12-09T14:58:44+08:00",
+  "state": "finished",
+  "source_hash": "b248a79ca8551ddf06ed0d2d9a3e186fc9620810917f11d4a40d95f121ea6fb5",
+  "alert_ids": [
+   "A01",
+   "A02",
+   "A03",
+   "A04"
+  ],
+  "injected": "candidate",
+  "steps": [
+   {
+    "agent": "AlertReviewAgent",
+    "status": "ok",
+    "model": "gpt-5.4-nano-2026-03-17",
+    "input_tokens": 1554,
+    "output_tokens": 1202,
+    "response_id": "（公開版已移除）",
+    "tools": [],
+    "seconds": 13.89
+   },
+   {
+    "agent": "AlertRegistrationAgent",
+    "status": "ok",
+    "model": "gpt-5.6-luna-2026-07-09",
+    "input_tokens": 1299,
+    "output_tokens": 287,
+    "response_id": "（公開版已移除）",
+    "tools": [],
+    "seconds": 6.62
+   }
+  ],
+  "verdict": "修正",
+  "problems": [],
+  "draft_created": true,
+  "draft_hash": null,
+  "error": null
+ },
+ "candidate": "建議一起查：A01、A02、A04（皆為正式環境、時間接近）。建議分開處理：A03。",
+ "review": "{\"status\":\"修正\",\"alerts\":[{\"id\":\"A01\",\"category\":\"一起查\",\"group\":\"G1\",\"next_action\":{\"type\":\"查看共用依賴\",\"target\":\"orders-db\"},\"evidence_ids\":[\"D1\"],\"evidence\":\"D1 顯示正式環境 orders-api 需要連線至 orders-db；A01 為正式 orders-db 連線池耗盡，與 A02 的逾時可由同一直接依賴關聯一起檢查。\"},{\"id\":\"A02\",\"category\":\"一起查\",\"group\":\"G1\",\"next_action\":{\"type\":\"查看共用依賴\",\"target\":\"orders-db\"},\"evidence_ids\":[\"D1\"],\"evidence\":\"D1 顯示正式環境 orders-api → orders-db 的直接依賴；A02 為正式 orders-api API 逾時，與同環境 A01 的 orders-db 異常關聯一起查。\"},{\"id\":\"A03\",\"category\":\"分開處理\",\"group\":null,\"next_action\":{\"type\":\"獨立查證\",\"target\":\"orders-db-test\"},\"evidence_ids\":[\"D2\"],\"evidence\":\"D2 顯示測試環境 orders-api → orders-db-test 且與正式資料庫分開；A03 為測試環境 orders-api API 逾時，因此需針對測試依賴鏈獨立查證。\"},{\"id\":\"A04\",\"category\":\"分開處理\",\"group\":null,\"next_action\":{\"type\":\"獨立查證\",\"target\":\"billing-db\"},\"evidence_ids\":[\"D3\"],\"evidence\":\"D3 顯示正式環境 billing-api → billing-db，但備註標示「共用基礎設施尚未盤點；不能排除間接關聯」；因此需對 billing 依賴鏈獨立查證（不要與 orders 環境併組）。\"}],\"warnings\":[{\"ids\":[\"A04\"],\"text\":\"A04 所引用依賴證據 D3 備註含「共用基礎設施尚未盤點」，且表示不能排除間接關聯；建議提醒值班先做盤點/擴查，而非僅依直接依賴下結論。\"}]}",
+ "draft": "| 告警 ID | 環境 | 服務 | 最終分類 | 調查組別 | 下一個查證動作 | 依據編號 | 審核結論 | AI 補充說明 | 登錄狀態 |\n|---|---|---|---|---|---|---|---|---|---|\n| A01 | 正式 | orders-db | 建議一起查 | G1 | 與 A02 一起查：先確認 orders-db 的狀態（依據 D1） | D1 | 修正 | 接手時留意正式環境 orders-db 連線池狀態，並與 orders-api 逾時現象對照查閱。 | 待人工確認 |\n| A02 | 正式 | orders-api | 建議一起查 | G1 | 與 A01 一起查：先確認 orders-db 的狀態（依據 D1） | D1 | 修正 | 接手時留意正式環境 orders-api 對 orders-db 的依賴狀況，並對照資料庫連線池相關現象。 | 待人工確認 |\n| A03 | 測試 | orders-api | 建議分開處理 | — | 獨立查看測試環境的 orders-api，不與其他環境或其他組併查（依據 D2） | D2 | 修正 | 接手時留意測試環境 orders-db-test 的依賴鏈，與正式環境及正式資料庫分開查證。 | 待人工確認 |\n| A04 | 正式 | billing-api | 建議分開處理 | — | 獨立查看正式環境的 billing-api，不與其他環境或其他組併查（依據 D3） | D3 | 修正 | 接手時留意 billing-db 依賴鏈，並先擴查尚未盤點的共用基礎設施，避免僅依直接依賴下結論。 | 待人工確認 |",
+ "rejected_draft": null
+}

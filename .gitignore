@@ -1,0 +1,12 @@
+# 本機設定與機密
+.env
+
+# 環境
+.venv/
+__pycache__/
+
+# 執行產物（含完整模型往來內容）
+runs/
+run_log.jsonl
+eval_results/
+*.xlsx

@@ -1,0 +1,24 @@
+# 每次推送與 PR 都跑離線測試（假 Agent），不呼叫 Foundry、不需要任何金鑰。
+name: offline-tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Install dependencies
+        run: uv sync --locked
+      - name: Run offline tests
+        run: uv run python -m unittest -v

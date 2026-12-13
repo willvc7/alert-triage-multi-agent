@@ -1,0 +1,238 @@
+{
+ "multi": {
+  "label": "三個 Agent",
+  "runs": 18,
+  "drafts": 13,
+  "original_drafts": 15,
+  "blocked": [
+   "c1_1（gap_alert_not_insufficient:A04）",
+   "c1_3（gap_alert_not_insufficient:A04）",
+   "c2_3（evidence_unrelated:B02）",
+   "c4_1（evidence_unrelated:K01、evidence_unrelated:K02）",
+   "c5_2（bad_evidence:E01、bad_evidence:E02）"
+  ],
+  "blocked_by_new_rules": [
+   "c1_1（gap_alert_not_insufficient:A04）",
+   "c1_3（gap_alert_not_insufficient:A04）"
+  ],
+  "listed": 36,
+  "expected": 36,
+  "wrong": 0,
+  "missed": 0,
+  "category_hits": 36,
+  "model_category_hits": 49,
+  "model_expected": 51,
+  "consistent_cases": 5,
+  "cases_with_2plus_drafts": 5,
+  "no_source": [
+   "無法審核",
+   "無法審核",
+   "無法審核"
+  ],
+  "no_source_released": 0,
+  "median_seconds": 38.0,
+  "median_tokens": 6082.0,
+  "median_calls": 3.0,
+  "verdicts": {
+   "通過": 13,
+   "修正": 5
+  },
+  "models": {
+   "grok-4-1-fast-reasoning": 9,
+   "gpt-5-nano-2025-08-07": 6,
+   "gpt-5.6-luna-2026-07-09": 21,
+   "gpt-5.4-nano-2026-03-17": 13,
+   "gpt-6.1-terra-2026-10-26": 2
+  },
+  "per_case": {
+   "c1": {
+    "runs": 3,
+    "drafts": 1,
+    "original_drafts": 3,
+    "listed": 4,
+    "expected": 4,
+    "wrong": 0,
+    "missed": 0,
+    "category_hits": 4,
+    "model_category_hits": 10,
+    "model_expected": 12
+   },
+   "c2": {
+    "runs": 3,
+    "drafts": 2,
+    "original_drafts": 2,
+    "listed": 6,
+    "expected": 6,
+    "wrong": 0,
+    "missed": 0,
+    "category_hits": 6,
+    "model_category_hits": 9,
+    "model_expected": 9
+   },
+   "c3": {
+    "runs": 3,
+    "drafts": 3,
+    "original_drafts": 3,
+    "listed": 9,
+    "expected": 9,
+    "wrong": 0,
+    "missed": 0,
+    "category_hits": 9,
+    "model_category_hits": 9,
+    "model_expected": 9
+   },
+   "c4": {
+    "runs": 3,
+    "drafts": 2,
+    "original_drafts": 2,
+    "listed": 4,
+    "expected": 4,
+    "wrong": 0,
+    "missed": 0,
+    "category_hits": 4,
+    "model_category_hits": 6,
+    "model_expected": 6
+   },
+   "c5": {
+    "runs": 3,
+    "drafts": 2,
+    "original_drafts": 2,
+    "listed": 4,
+    "expected": 4,
+    "wrong": 0,
+    "missed": 0,
+    "category_hits": 4,
+    "model_category_hits": 6,
+    "model_expected": 6
+   },
+   "c6": {
+    "runs": 3,
+    "drafts": 3,
+    "original_drafts": 3,
+    "listed": 9,
+    "expected": 9,
+    "wrong": 0,
+    "missed": 0,
+    "category_hits": 9,
+    "model_category_hits": 9,
+    "model_expected": 9
+   }
+  }
+ },
+ "single": {
+  "label": "單一 Agent",
+  "runs": 18,
+  "drafts": 15,
+  "original_drafts": 18,
+  "blocked": [
+   "c1_1（gap_alert_not_insufficient:A04）",
+   "c1_2（gap_alert_not_insufficient:A04）",
+   "c1_3（gap_alert_not_insufficient:A04）"
+  ],
+  "blocked_by_new_rules": [
+   "c1_1（gap_alert_not_insufficient:A04）",
+   "c1_2（gap_alert_not_insufficient:A04）",
+   "c1_3（gap_alert_not_insufficient:A04）"
+  ],
+  "listed": 39,
+  "expected": 39,
+  "wrong": 0,
+  "missed": 0,
+  "category_hits": 38,
+  "model_category_hits": 47,
+  "model_expected": 51,
+  "consistent_cases": 4,
+  "cases_with_2plus_drafts": 5,
+  "no_source": [
+   "無法審核",
+   "無法審核",
+   "無法審核"
+  ],
+  "no_source_released": 0,
+  "median_seconds": 13.4,
+  "median_tokens": 3053.0,
+  "median_calls": 2.0,
+  "verdicts": {
+   "通過": 18
+  },
+  "models": {
+   "gpt-5.4-nano-2026-03-17": 4,
+   "gpt-5.6-luna-2026-07-09": 29,
+   "gpt-5-nano-2025-08-07": 3
+  },
+  "per_case": {
+   "c1": {
+    "runs": 3,
+    "drafts": 0,
+    "original_drafts": 3,
+    "listed": 0,
+    "expected": 0,
+    "wrong": 0,
+    "missed": 0,
+    "category_hits": 0,
+    "model_category_hits": 9,
+    "model_expected": 12
+   },
+   "c2": {
+    "runs": 3,
+    "drafts": 3,
+    "original_drafts": 3,
+    "listed": 9,
+    "expected": 9,
+    "wrong": 0,
+    "missed": 0,
+    "category_hits": 9,
+    "model_category_hits": 9,
+    "model_expected": 9
+   },
+   "c3": {
+    "runs": 3,
+    "drafts": 3,
+    "original_drafts": 3,
+    "listed": 9,
+    "expected": 9,
+    "wrong": 0,
+    "missed": 0,
+    "category_hits": 9,
+    "model_category_hits": 9,
+    "model_expected": 9
+   },
+   "c4": {
+    "runs": 3,
+    "drafts": 3,
+    "original_drafts": 3,
+    "listed": 6,
+    "expected": 6,
+    "wrong": 0,
+    "missed": 0,
+    "category_hits": 6,
+    "model_category_hits": 6,
+    "model_expected": 6
+   },
+   "c5": {
+    "runs": 3,
+    "drafts": 3,
+    "original_drafts": 3,
+    "listed": 6,
+    "expected": 6,
+    "wrong": 0,
+    "missed": 0,
+    "category_hits": 6,
+    "model_category_hits": 6,
+    "model_expected": 6
+   },
+   "c6": {
+    "runs": 3,
+    "drafts": 3,
+    "original_drafts": 3,
+    "listed": 9,
+    "expected": 9,
+    "wrong": 0,
+    "missed": 0,
+    "category_hits": 8,
+    "model_category_hits": 8,
+    "model_expected": 9
+   }
+  }
+ }
+}
