@@ -302,7 +302,7 @@ class Draft(unittest.TestCase):
         self.assertEqual(a04[3:5], ["資訊不足，暫不併入", "—"])
         self.assertIn("依據 A04、D3", a04[5])
         self.assertEqual(a04[6], "A04、D3")
-        self.assertEqual(a04[-1], "待人工確認")
+        self.assertEqual(a04[-1], "待人工查證")
 
     def test_action_text_is_generated_from_type_target_and_evidence(self):
         rows = parse_draft(draft_for(good_review()))

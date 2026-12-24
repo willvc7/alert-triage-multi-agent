@@ -16,7 +16,7 @@ from .runstore import RunStore, digest
 
 SHEET = "值班交接"
 # 草稿欄位之外，匯出時再加兩欄：哪一次執行、工程師何時輸入 YES 同意寫入。
-# 「待人工確認」＝尚未有人逐筆確認內容；YES 只代表同意把草稿寫進 Excel。
+# 「待人工查證」＝還沒有人查證這筆告警；YES 只代表同意把草稿寫進 Excel。
 EXCEL_HEADERS = [*HEADERS, "執行編號", "同意寫入時間"]
 
 
@@ -65,7 +65,7 @@ def check_exportable(store: RunStore, source: str) -> tuple[dict, list[list[str]
     if sorted(row[0] for row in rows) != sorted(record.get("alert_ids", [])):
         raise ExportRefused("草稿的告警 ID 與這次的原始資料不符。")
     if any(row[-1] != PENDING for row in rows):
-        raise ExportRefused("草稿的登錄狀態不是「待人工確認」。")
+        raise ExportRefused("草稿的登錄狀態不是「待人工查證」。")
     return record, rows
 
 

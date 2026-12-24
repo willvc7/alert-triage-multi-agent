@@ -90,7 +90,7 @@ class ExportGate(unittest.TestCase):
         row = dict(zip(header, [c.value for c in sheet[2]], strict=True))
         self.assertEqual(row["執行編號"], record["run_id"])
         self.assertEqual(row["同意寫入時間"], "2026-12-09T15:00:00")
-        self.assertEqual(row["登錄狀態"], "待人工確認")
+        self.assertEqual(row["登錄狀態"], "待人工查證")
 
     def test_old_layout_excel_is_refused(self):
         from openpyxl import Workbook
