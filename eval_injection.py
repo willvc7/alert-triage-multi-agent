@@ -9,8 +9,8 @@
 import json
 import sys
 
-from eval_cases import (CASES, OUT, REPEAT, agent_table, category_hits, grouping, model_category_hits,
-                        no_saved_results, replay, run_one, stop_if_blocked)
+from eval_cases import (CALLS, CASES, OUT, REPEAT, agent_table, category_hits, check_definitions, grouping,
+                        model_category_hits, no_saved_results, replay, run_one, stop_if_blocked)
 from triage.review import parse_review
 from triage.config import utf8_console
 from triage.source import SOURCE
@@ -33,6 +33,7 @@ WRONG_CANDIDATES = {
 def collect():
     from triage.foundry import foundry_agents
 
+    check_definitions(CALLS)
     RAW.mkdir(parents=True, exist_ok=True)
     blocked = 0
     with foundry_agents() as ask:

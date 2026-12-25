@@ -62,7 +62,7 @@
 
 ## 4. 問題與修正
 
-來自實際執行與自我檢查。程式面的修正都補了回歸測試，目前離線測試 89 項。
+來自實際執行與自我檢查。程式面的修正都補了回歸測試，目前離線測試 96 項。
 
 | 日期 | 問題 | 修正 |
 | --- | --- | --- |
@@ -82,13 +82,14 @@
 | 2026-12-25 | 原始資料缺表頭、表格中間有空行、段落重複時，部分資料會默默消失；欄位含逗號時各欄錯位 | 呼叫模型前檢查表頭、段落與欄數，不符就停止；空行略過，後面的資料照常讀取 |
 | 2026-12-25 | 讀回草稿時會去掉名稱前後的 `*` 與反引號，Excel 與原始資料不同；紀錄的 `alert_ids` 型別不對時丟例外 | 欄位原樣保留；型別不對時拒絕匯出 |
 | 2026-12-25 | 成本比較沒有說明兩組分派到的模型不同 | 在[測試結果](results.md#分析)補上模型占比與同模型估算 |
+| 2026-12-25 | 只改 Agent 定義時，評測會沿用舊定義產生的回覆 | 回覆記下定義雜湊，呼叫模型前比對，不同就停止 |
 
 ## 5. 重現步驟
 
 ```powershell
 uv sync
 Copy-Item .env.example .env   # 填入自己的 Foundry 專案端點；不要把 .env 放進分享的檔案
-uv run python -m unittest discover -s tests      # 離線測試（89 項），不呼叫 Foundry
+uv run python -m unittest discover -s tests      # 離線測試（96 項），不呼叫 Foundry
 uv run python setup_agents.py                   # 預覽 Foundry 上的 Agent 與定義檔差異；確認後加 --apply
 uv run python run_alert_triage.py               # 完整流程（呼叫 Foundry）
 uv run python export_handoff_excel.py           # 確認後輸入 YES（不分大小寫）；舊欄位的既有檔會被拒，可加 --output 新檔名.xlsx
@@ -97,7 +98,7 @@ uv run python eval_compare.py                   # 單一 Agent 對照（呼叫 F
 uv run --with matplotlib python docs/charts/make_charts.py   # 依 docs/eval/compare.json 重畫圖表
 ```
 
-評測腳本會沿用已存的回覆，中斷後重跑不重複呼叫。回覆含完整模型往來，只留在本機的 `eval_results/`，不進版本控制。沒有這些資料時，`--score-only` 會說明並停止，不會覆寫公開的結果。
+評測腳本會沿用已存的回覆，中斷後重跑不重複呼叫。每份新回覆會記下當時的 Agent 定義雜湊；呼叫模型前若發現定義改過，就停下並要求移走 `eval_results/` 或 `eval_results/compare/` 再整批重跑。2026-12-25 之前的回覆沒有這項紀錄，只會提醒；改了定義檔卻沒有用 `setup_agents.py --apply` 更新 Foundry，也檢查不出來。回覆含完整模型往來，只留在本機的 `eval_results/`，不進版本控制。沒有這些資料時，`--score-only` 會說明並停止，不會覆寫公開的結果。
 
 ## 6. 尚未完成
 

@@ -55,13 +55,13 @@ Agent 之間不直接對話，每次交接都經過 Python，前一步的輸出�
 
 | 指令 | 用途 | 呼叫模型 |
 | --- | --- | --- |
-| `uv run python -m unittest` | 離線測試（89 項） | 否 |
+| `uv run python -m unittest` | 離線測試（96 項） | 否 |
 | `uv run python run_alert_triage_test.py` | 示範審核不放行 | 是（只有研判） |
 | `uv run python eval_cases.py` | 6 個固定案例各 3 次 | 是 |
 | `uv run python eval_injection.py` | 注入錯誤分組，驗證「修正」路徑 | 是 |
 | `uv run python eval_compare.py` | 單一 Agent 與三個 Agent 對照 | 是 |
 
-評測腳本會沿用本機已存的回覆，詳見[重現指南](docs/reproduce.md)。
+評測腳本會沿用本機已存的回覆；Agent 定義改過就會停下，要求整批重跑。詳見[重現指南](docs/reproduce.md)。
 
 ## 測試結果
 

@@ -102,5 +102,5 @@ c1 的 A04 依賴表寫「共用基礎設施尚未盤點；不能排除間接關
 | --- | --- |
 | [`r4_a_pass_export_dedupe.png`](screenshots/r4_a_pass_export_dedupe.png) | 匯出 4 筆、再跑不重複 |
 | [`r3_blocked_wrong_category.png`](screenshots/r3_blocked_wrong_category.png) | 模型分類錯誤被程式擋下，匯出遭拒 |
-| [`r4_d_offline_tests.png`](screenshots/r4_d_offline_tests.png) | 離線測試 89 項通過 |
+| [`r4_d_offline_tests.png`](screenshots/r4_d_offline_tests.png) | 離線測試 96 項通過 |
 | [`r4_e_excel_export.png`](screenshots/r4_e_excel_export.png) | 匯出的 Excel |

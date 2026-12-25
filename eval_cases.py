@@ -18,6 +18,7 @@ from dataclasses import asdict
 from datetime import datetime
 from itertools import combinations
 
+from setup_agents import load_definitions
 from triage import prompts
 from triage.config import ROOT, utf8_console
 from triage.pipeline import Reply, call, run_pipeline
@@ -128,6 +129,34 @@ def log(record):
         file.write(json.dumps(record, ensure_ascii=False) + "\n")
 
 
+def definition_hash(agent):
+    """agents/definitions.json 裡這個 Agent 的定義雜湊；存進每份回覆，才知道它是哪一版指示產生的。"""
+    return digest(json.dumps(load_definitions().get(agent), ensure_ascii=False, sort_keys=True).encode("utf-8"))
+
+
+def check_definitions(calls_dir):
+    """呼叫模型之前先檢查：已存的回覆若是舊版 Agent 定義產生的就停止，避免新舊回覆混在同一份結果裡。
+
+    只比對本機的定義檔；改了檔案但還沒用 setup_agents.py --apply 更新 Foundry 的情況，這裡看不出來。
+    """
+    current, stale, unknown = {}, set(), 0
+    for path in sorted(calls_dir.glob("*.json")):
+        saved = json.loads(path.read_text(encoding="utf-8"))
+        agent = saved["agent"]
+        if "definition" not in saved:  # 2026-12-25 之前存的回覆沒有這個欄位
+            unknown += 1
+            continue
+        if agent not in current:
+            current[agent] = definition_hash(agent)
+        if saved["definition"] != current[agent]:
+            stale.add(agent)
+    if stale:
+        raise SystemExit(f"{'、'.join(sorted(stale))} 的定義在上次評測後改過，已存的回覆不能沿用。"
+                         f"請先移走 {calls_dir.parent}，再整批重跑。")
+    if unknown:
+        print(f"提醒：{unknown} 份已存回覆沒有 Agent 定義的紀錄，無法確認是否為現行版本，仍會沿用。")
+
+
 def cached(ask, run_name, calls_dir=None):
     """同一個執行、同一則訊息只呼叫一次；回覆存在 calls/，中斷後重跑直接沿用。"""
     calls_dir = calls_dir or CALLS
@@ -146,7 +175,8 @@ def cached(ask, run_name, calls_dir=None):
             return reply
         write_json(path, {
             "run": run_name, "agent": agent, "at": datetime.now().astimezone().isoformat(timespec="seconds"),
-            "seconds": round(time.perf_counter() - started, 2), "message": message, "reply": asdict(reply),
+            "seconds": round(time.perf_counter() - started, 2), "definition": definition_hash(agent),
+            "message": message, "reply": asdict(reply),
         })
         return reply
     return wrapper
@@ -192,6 +222,7 @@ def check_no_source(ask):
 def collect():
     from triage.foundry import foundry_agents  # 只有真的呼叫模型才需要 Azure SDK；--score-only 不需要
 
+    check_definitions(CALLS)
     RAW.mkdir(parents=True, exist_ok=True)
     blocked = 0
     with foundry_agents() as ask:

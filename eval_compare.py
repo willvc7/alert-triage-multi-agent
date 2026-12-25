@@ -14,7 +14,7 @@ import statistics
 import sys
 from collections import Counter
 
-from eval_cases import (CASES, OUT as BASE, REPEAT, NO_SOURCE_CANDIDATE, cached, category_hits, grouping,
+from eval_cases import (CASES, OUT as BASE, REPEAT, NO_SOURCE_CANDIDATE, cached, category_hits, check_definitions, grouping,
                         model_category_hits, no_saved_results, replay, write_json)
 from triage import prompts
 from triage.config import ROOT, utf8_console
@@ -78,6 +78,7 @@ def check_no_source(ask):
 def collect():
     from triage.foundry import foundry_agents
 
+    check_definitions(CALLS)
     for arm in ARMS:
         (OUT / arm).mkdir(parents=True, exist_ok=True)
     with foundry_agents() as ask:

@@ -55,13 +55,13 @@ You need Python 3.13, [uv](https://docs.astral.sh/uv/), a signed-in Azure CLI, a
 
 | Command | Purpose | Calls a model |
 | --- | --- | --- |
-| `uv run python -m unittest` | Offline tests (89) | No |
+| `uv run python -m unittest` | Offline tests (96) | No |
 | `uv run python run_alert_triage_test.py` | Shows a review that is not released | Yes (correlation only) |
 | `uv run python eval_cases.py` | 6 fixed cases, 3 runs each | Yes |
 | `uv run python eval_injection.py` | Injects wrong groups to test the correction path | Yes |
 | `uv run python eval_compare.py` | Single agent vs three agents | Yes |
 
-The evaluation scripts reuse replies saved locally; see the [reproduction guide](docs/reproduce.md) (in Chinese).
+The evaluation scripts reuse replies saved locally, and stop and ask for a full rerun if an agent definition has changed since; see the [reproduction guide](docs/reproduce.md) (in Chinese).
 
 ## Results
 
