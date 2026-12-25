@@ -23,8 +23,12 @@ NOT_INVENTORIED = "尚未盤點"
 EVIDENCE_LIKE_ID = re.compile(r"D\d+", re.IGNORECASE)
 # 告警 ID 只能是英數字（可含 - 與 _，但不可開頭）：空白、| 、頓號等會讓交接表格錯位或與程式的分隔符號混淆
 ALERT_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*")
-ALERT_COLUMNS = 5  # 告警ID,收件時間,服務名稱,環境,告警類型
-DEPENDENCY_COLUMNS = 4  # 環境,服務名稱,已確認的直接依賴,備註
+ALERT_TITLE = "【原始告警】"
+DEPENDENCY_TITLE = "【服務依賴表"  # 後面接版本，例如「 v1】」
+ALERT_HEADER = "告警ID,收件時間,服務名稱,環境,告警類型"
+DEPENDENCY_HEADER = "環境,服務名稱,已確認的直接依賴,備註"
+ALERT_COLUMNS = len(ALERT_HEADER.split(","))
+DEPENDENCY_COLUMNS = len(DEPENDENCY_HEADER.split(","))
 
 
 @dataclass(frozen=True)
@@ -45,43 +49,56 @@ class Dependency:
 
 
 def _section(source: str, title: str) -> list[list[str]]:
-    """取出某一段的 CSV 資料列（略過標題列）。最後一欄允許含逗號。"""
+    """取出某一段的 CSV 資料列（略過標題列與空行），到下一個【段落】為止。表頭由 source_problem 檢查。"""
     lines = source.splitlines()
     start = next((i for i, line in enumerate(lines) if line.startswith(title)), None)
     if start is None:
         return []
     rows = []
     for line in lines[start + 2:]:
-        if not line.strip() or line.startswith("【"):
+        if line.startswith("【"):
             break
-        rows.append([cell.strip() for cell in line.split(",")])
+        if line.strip():  # 表格中間的空行不代表結束，否則後面的資料會默默消失
+            rows.append([cell.strip() for cell in line.split(",")])
     return rows
 
 
+def _bad_table(source: str, title: str, header: str) -> bool:
+    """段落重複，或標題的下一行不是預期表頭（第一筆資料會被當成表頭略過）。沒有這個段落不算。"""
+    lines = source.splitlines()
+    starts = [i for i, line in enumerate(lines) if line.startswith(title)]
+    return len(starts) > 1 or any(lines[i + 1:i + 2] != [header] for i in starts)
+
+
 def _pad(row: list[str], columns: int) -> list[str]:
-    """欄數不足的列補空字串，解析不會當掉；這種原始資料由 source_problem 擋下，不會進入流程。"""
+    """欄數不足的列補空字串（多出的欄位由呼叫端捨去），解析不會當掉；這種原始資料由 source_problem 擋下，不會進入流程。"""
     return row + [""] * (columns - len(row))
 
 
 def parse_alerts(source: str) -> list[Alert]:
-    rows = [_pad(row, ALERT_COLUMNS) for row in _section(source, "【原始告警】")]
-    return [Alert(*row[:4], ",".join(row[4:])) for row in rows]
+    rows = [_pad(row, ALERT_COLUMNS) for row in _section(source, ALERT_TITLE)]
+    return [Alert(*row[:ALERT_COLUMNS]) for row in rows]
 
 
 def parse_dependencies(source: str) -> list[Dependency]:
-    rows = [_pad(row, DEPENDENCY_COLUMNS) for row in _section(source, "【服務依賴表")]
-    return [Dependency(*row[:3], ",".join(row[3:])) for row in rows]
+    rows = [_pad(row, DEPENDENCY_COLUMNS) for row in _section(source, DEPENDENCY_TITLE)]
+    return [Dependency(*row[:DEPENDENCY_COLUMNS]) for row in rows]
 
 
 def source_problem(source: str) -> str | None:
     """原始資料本身就不能用的情況（在呼叫任何 Agent 之前檢查，也在審核校驗與匯出時再查一次）。"""
-    alert_rows = _section(source, "【原始告警】")
+    if _bad_table(source, ALERT_TITLE, ALERT_HEADER):
+        return "malformed_alert_table"
+    if _bad_table(source, DEPENDENCY_TITLE, DEPENDENCY_HEADER):
+        return "malformed_dependency_table"
+    alert_rows = _section(source, ALERT_TITLE)
     if not alert_rows:
         return "no_source_alerts"
-    if any(len(row) < ALERT_COLUMNS or not all(row[:ALERT_COLUMNS]) for row in alert_rows):
-        return "malformed_alert_row"  # 欄數不足，或 ID、時間、服務、環境、告警類型有空白
-    dep_rows = _section(source, "【服務依賴表")
-    if any(len(row) < DEPENDENCY_COLUMNS or not all(row[:3]) for row in dep_rows):
+    # 欄數必須剛好：多出的逗號無法判斷屬於哪一欄，會讓服務與環境錯位
+    if any(len(row) != ALERT_COLUMNS or not all(row) for row in alert_rows):
+        return "malformed_alert_row"  # 欄數不符，或 ID、時間、服務、環境、告警類型有空白
+    dep_rows = _section(source, DEPENDENCY_TITLE)
+    if any(len(row) != DEPENDENCY_COLUMNS or not all(row[:3]) for row in dep_rows):
         return "malformed_dependency_row"
     ids = [a.id for a in parse_alerts(source)]
     if not all(ALERT_ID.fullmatch(i) for i in ids):

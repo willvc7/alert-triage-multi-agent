@@ -34,7 +34,7 @@ The agents never talk to each other directly. Every handoff goes through Python,
 | Check | How |
 | --- | --- |
 | Older batches expire | A run is marked latest before any agent is called; if it is blocked, fails or is interrupted, no older draft can be exported |
-| Source data | Checked before any model call: complete fields, valid and unique alert IDs (letters, digits, `-`, `_`, not shaped like a dependency row ID), no `\|` in table fields |
+| Source data | Checked before any model call: table headers and column counts (no commas inside fields), complete fields, valid and unique alert IDs (letters, digits, `-`, `_`, not shaped like a dependency row ID), no `\|` in table fields |
 | Review result | JSON without duplicate keys; every alert exactly once; a group has at least two alerts in one environment; an alert with an uninventoried dependency may not be marked "handle separately" |
 | Next action and evidence | Action type is fixed by category; evidence IDs must exist, be in the same environment and relate to the alert; a "check together" group cites the same shared dependency row |
 | Handoff table | Code produces category, group, next action, evidence IDs and program reminders; the registration agent only writes the "AI note" |
@@ -55,7 +55,7 @@ You need Python 3.13, [uv](https://docs.astral.sh/uv/), a signed-in Azure CLI, a
 
 | Command | Purpose | Calls a model |
 | --- | --- | --- |
-| `uv run python -m unittest` | Offline tests (85) | No |
+| `uv run python -m unittest` | Offline tests (89) | No |
 | `uv run python run_alert_triage_test.py` | Shows a review that is not released | Yes (correlation only) |
 | `uv run python eval_cases.py` | 6 fixed cases, 3 runs each | Yes |
 | `uv run python eval_injection.py` | Injects wrong groups to test the correction path | Yes |
@@ -73,13 +73,13 @@ The evaluation scripts reuse replies saved locally; see the [reproduction guide]
 | Released drafts: wrong / missed merges | 0 / 0 | 0 / 0 |
 | Released drafts: categories correct | 44/44 | 50/51 |
 | Including blocked replies: categories correct | 51/51 | 50/51 |
-| Missing source data released | 0/3 | 0/3 |
+| No source data: model answers "unable to review" | 3/3 | 3/3 |
 | Per run (median) | 3 calls, 31.4 s, 6,082 tokens | 2 calls, 13.4 s, 3,053 tokens |
 
 ![Outcomes](docs/charts/compare_outcomes.png)
 
 - **Scoring groups alone overstates quality.** In case c1, alert A04 has an uninventoried dependency and should be "insufficient information". Under the old prompt the single agent marked it "handle separately" 3/3 times and the three-agent pipeline 2/3 times, while group scoring showed no error. After adding category scoring, a code rule and the rule in the prompt, a rerun got it right 3/3 for both (a very small sample).
-- **Splitting into three agents brought no clear accuracy gain**, at about 2.3× the model time and 2.0× the tokens of a single agent. The review step only matters when the step before it gets the groups wrong: all 9 injected grouping errors were corrected (scored on groups only).
+- **Splitting into three agents brought no clear accuracy gain**, at about 2.3× the model time and 2.0× the tokens of a single agent. The router gave the two setups different model mixes; looking at one model only, the gap is about 1.7× and 1.5× (a rough estimate from few samples). The review step only matters when the step before it gets the groups wrong: all 9 injected grouping errors were corrected (scored on groups only).
 
 Full numbers and analysis: [`docs/results.md`](docs/results.md). Per-case figures: [`docs/eval/compare.md`](docs/eval/compare.md). Both are in Chinese.
 

@@ -230,6 +230,16 @@ class ExportGate(unittest.TestCase):
                 path.write_text(text, encoding="utf-8")
                 self.assert_refused()
 
+    def test_damaged_alert_ids_in_the_record_are_refused_cleanly(self):
+        """record.json 的 alert_ids 型別不對時，曾丟 TypeError 而不是拒絕匯出。"""
+        record, _ = self.run_batch()
+        path = self.store.path(record["run_id"], "record.json")
+        saved = json.loads(path.read_text(encoding="utf-8"))
+        for value in (None, 5, "A01", ["A01", 1], ["A01"]):
+            with self.subTest(value):
+                path.write_text(json.dumps({**saved, "alert_ids": value}, ensure_ascii=False), encoding="utf-8")
+                self.assert_refused()
+
     def test_output_folder_that_does_not_exist_is_refused_before_asking(self):
         """目的資料夾不存在時，曾在輸入 YES 之後才丟 FileNotFoundError。"""
         self.run_batch()

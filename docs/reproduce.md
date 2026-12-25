@@ -62,7 +62,7 @@
 
 ## 4. 問題與修正
 
-來自實際執行與自我檢查。程式面的修正都補了回歸測試，目前離線測試 85 項。
+來自實際執行與自我檢查。程式面的修正都補了回歸測試，目前離線測試 89 項。
 
 | 日期 | 問題 | 修正 |
 | --- | --- | --- |
@@ -79,13 +79,16 @@
 | 2026-12-12 | 沒有本機回覆時，`--score-only` 會覆寫公開結果 | 改為說明並停止；對照評分另存 `eval/compare.json` |
 | 2026-12-13 | 輸出導向檔案時的編碼錯誤；直接覆寫 Excel；輸入中斷丟 traceback | 輸出固定 UTF-8；先寫暫存檔再替換；中斷視為取消 |
 | 2026-12-13 | 雲端呼叫等待過久（曾達 789 秒），對話留在 Foundry | 每次嘗試上限 180 秒、重試 2 次；呼叫後刪除對話與回應 |
+| 2026-12-25 | 原始資料缺表頭、表格中間有空行、段落重複時，部分資料會默默消失；欄位含逗號時各欄錯位 | 呼叫模型前檢查表頭、段落與欄數，不符就停止；空行略過，後面的資料照常讀取 |
+| 2026-12-25 | 讀回草稿時會去掉名稱前後的 `*` 與反引號，Excel 與原始資料不同；紀錄的 `alert_ids` 型別不對時丟例外 | 欄位原樣保留；型別不對時拒絕匯出 |
+| 2026-12-25 | 成本比較沒有說明兩組分派到的模型不同 | 在[測試結果](results.md#分析)補上模型占比與同模型估算 |
 
 ## 5. 重現步驟
 
 ```powershell
 uv sync
 Copy-Item .env.example .env   # 填入自己的 Foundry 專案端點；不要把 .env 放進分享的檔案
-uv run python -m unittest discover -s tests      # 離線測試（85 項），不呼叫 Foundry
+uv run python -m unittest discover -s tests      # 離線測試（89 項），不呼叫 Foundry
 uv run python setup_agents.py                   # 預覽 Foundry 上的 Agent 與定義檔差異；確認後加 --apply
 uv run python run_alert_triage.py               # 完整流程（呼叫 Foundry）
 uv run python export_handoff_excel.py           # 確認後輸入 YES（不分大小寫）；舊欄位的既有檔會被拒，可加 --output 新檔名.xlsx

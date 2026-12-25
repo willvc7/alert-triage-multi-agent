@@ -20,7 +20,6 @@ GAP_NOTE = "依賴表查不到此服務或標示尚未盤點，不能當作已�
 NO_GROUP = "—"
 NO_NOTE = "—"
 NO_REMINDER = "—"
-TEXT_COLUMNS = {HEADERS.index("下一個查證動作"), HEADERS.index("程式提醒"), HEADERS.index("AI 補充說明")}
 NOTE_COLUMN = HEADERS.index("AI 補充說明")
 MAX_NOTE = 80
 
@@ -90,11 +89,8 @@ def build_draft(review: dict, source: str, notes: dict[str, str]) -> str:
 
 def parse_draft(text: str) -> list[list[str]]:
     lines = [line.strip() for line in text.splitlines()]
-    table = [line.strip("|").split("|") for line in lines if line.startswith("|") and line.endswith("|")]
-    table = [
-        [cell.strip() if i in TEXT_COLUMNS else cell.strip().strip("*`").strip() for i, cell in enumerate(row)]
-        for row in table
-    ]
+    table = [[cell.strip() for cell in line.strip("|").split("|")]
+             for line in lines if line.startswith("|") and line.endswith("|")]
     if len(table) < 3 or table[0] != HEADERS:
         raise DraftError("找不到符合預期的交接表格。")
     if len(table[1]) != len(HEADERS) or not all(re.fullmatch(r":?-{3,}:?", c) for c in table[1]):

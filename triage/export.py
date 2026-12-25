@@ -62,7 +62,7 @@ def check_exportable(store: RunStore, source: str) -> tuple[dict, list[list[str]
         raise ExportRefused("審核結果檔損壞或不符規定。")
     if check_draft(rows, review, source):
         raise ExportRefused("草稿與審核結果不一致。")
-    if sorted(row[0] for row in rows) != sorted(record.get("alert_ids", [])):
+    if [row[0] for row in rows] != record.get("alert_ids"):  # 兩者都依原始資料的順序
         raise ExportRefused("草稿的告警 ID 與這次的原始資料不符。")
     if any(row[-1] != PENDING for row in rows):
         raise ExportRefused("草稿的登錄狀態不是「待人工查證」。")

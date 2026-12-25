@@ -180,7 +180,7 @@ def score():
         ("分類正確（放行草稿中的告警）", lambda a: f"{a['category_hits']}/{a['expected']}"),
         ("分類正確（狀態為通過／修正的回覆，含被程式擋下的）", lambda a: f"{a['model_category_hits']}/{a['model_expected']}"),
         ("三次結果一致的案例", lambda a: f"{a['consistent_cases']}/{a['cases_with_2plus_drafts']}（至少 2 份草稿的案例）"),
-        ("缺原始資料被放行", lambda a: f"{a['no_source_released']}/{len(a['no_source'])}"),
+        ("缺原始資料時模型回「無法審核」", lambda a: f"{a['no_source'].count('無法審核')}/{len(a['no_source'])}"),
         ("每次執行的模型呼叫次數（中位數）", lambda a: f"{a['median_calls']}"),
         ("每次執行的模型時間（中位數，秒）", lambda a: f"{a['median_seconds']}"),
         ("每次執行的 token（中位數）", lambda a: f"{a['median_tokens']}"),

@@ -23,7 +23,7 @@ from triage.config import ROOT, utf8_console
 from triage.pipeline import Reply, call, run_pipeline
 from triage.review import PASSING, SINGLE_STATUSES, STATUSES, parse_review, review_status, validate_review
 from triage.runstore import digest, new_record
-from triage.source import SOURCE
+from triage.source import ALERT_HEADER, DEPENDENCY_HEADER, SOURCE
 
 REPEAT = 3
 STOP_AFTER_BLOCKED = 6  # 由 2 調為 6：router 排到小模型時被擋下較多，比例本身是要記錄的結果
@@ -32,13 +32,10 @@ RAW = OUT / "raw"
 CALLS = OUT / "calls"
 AGENTS = ["AlertCorrelationAgent", "AlertReviewAgent", "AlertRegistrationAgent"]
 
-ALERT_HEADER = "告警ID,收件時間,服務名稱,環境,告警類型"
-DEP_HEADER = "環境,服務名稱,已確認的直接依賴,備註"
-
 
 def build_source(alerts, deps):
     rows = [f"{i},2026-12-03T14:00:{s:02d}+08:00,{svc},{env},{kind}" for i, s, svc, env, kind in alerts]
-    return "\n".join(["【原始告警】", ALERT_HEADER, *rows, "", "【服務依賴表 v1】", DEP_HEADER, *deps]) + "\n"
+    return "\n".join(["【原始告警】", ALERT_HEADER, *rows, "", "【服務依賴表 v1】", DEPENDENCY_HEADER, *deps]) + "\n"
 
 
 def case(key, title, alerts, deps, together, expected):

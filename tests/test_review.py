@@ -121,6 +121,33 @@ class ValidateReview(unittest.TestCase):
                 self.assertEqual(validate_review(good_review(), source), [problem])
                 self.assertIsInstance(new_record(source)["alert_ids"], list)  # 建立執行紀錄也不會當掉
 
+    def test_layout_that_would_drop_or_shift_rows_is_refused(self):
+        """缺表頭時第一筆資料會被當成表頭略過，欄位中的逗號會讓後面各欄錯位；兩者都曾通過檢查。"""
+        from triage.source import source_problem
+
+        alert_header = "告警ID,收件時間,服務名稱,環境,告警類型\n"
+        dep_header = "環境,服務名稱,已確認的直接依賴,備註\n"
+        repeated = SOURCE + "\n【原始告警】\n" + alert_header + "A05,2026-12-03T14:01:00+08:00,orders-api,正式,API逾時\n"
+        cases = [
+            ("缺告警表頭", SOURCE.replace(alert_header, ""), "malformed_alert_table"),
+            ("告警欄位順序不同", SOURCE.replace("服務名稱,環境,告警類型", "環境,服務名稱,告警類型"), "malformed_alert_table"),
+            ("告警段落重複", repeated, "malformed_alert_table"),
+            ("缺依賴表頭", SOURCE.replace(dep_header, ""), "malformed_dependency_table"),
+            ("服務名稱含逗號", SOURCE.replace("14:00:30+08:00,orders-api", "14:00:30+08:00,orders,api"), "malformed_alert_row"),
+            ("依賴名稱含逗號", SOURCE.replace("正式,orders-api,orders-db", "正式,orders-api,orders,db"), "malformed_dependency_row"),
+        ]
+        for name, source, problem in cases:
+            with self.subTest(name):
+                self.assertEqual(source_problem(source), problem)
+
+    def test_blank_line_inside_a_table_does_not_drop_the_rest(self):
+        """表格中間的空行曾讓後面的資料全部消失，也沒有任何提示。"""
+        for row in ("A03,", "測試,orders-api,orders-db-test"):
+            with self.subTest(row):
+                source = SOURCE.replace(row, "\n" + row, 1)
+                self.assertEqual(new_record(source)["alert_ids"], ["A01", "A02", "A03", "A04"])
+                self.assertEqual(validate_review(good_review(), source), [])
+
     def test_gap_reminder_covers_the_alerting_service_not_what_it_depends_on(self):
         """「尚未盤點」寫在 billing-api 那一列：指 billing-api 自己的依賴沒盤點完；被依賴的 billing-db 不算。"""
         source = SOURCE.replace("A04,2026-12-03T14:00:50+08:00,billing-api", "A04,2026-12-03T14:00:50+08:00,billing-db")
@@ -340,6 +367,14 @@ class Draft(unittest.TestCase):
         rows = parse_draft(draft_for(review))
         rows[3][REMINDER] = "—"
         self.assertEqual(check_draft(rows, review, SOURCE), ["draft_differs:A04"])
+
+    def test_service_name_is_kept_exactly_as_in_the_source(self):
+        """名稱前後的 * 或反引號曾在讀回草稿時被去掉，寫進 Excel 的服務名稱與原始資料不同。"""
+        for name in ("*orders-api*", "`orders-api`"):
+            with self.subTest(name):
+                source = SOURCE.replace("14:00:30+08:00,orders-api", f"14:00:30+08:00,{name}")
+                rows = parse_draft(draft_for(good_review(), source))
+                self.assertEqual(rows[1][HEADERS.index("服務")], name)
 
     def test_unreadable_draft(self):
         with self.assertRaises(DraftError):
