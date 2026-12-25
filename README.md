@@ -6,6 +6,10 @@
 
 所有告警與服務名稱都是模擬資料。本專案是參加 Microsoft Agent-A-Thon Level 3（Architect）課程時製作的原型，在本機執行，不是已上線的系統。
 
+[![示範影片：AI 說「通過」，程式擋下](docs/video_cover.png)](https://youtu.be/ro7JJDwRirE)
+
+[示範影片（中文，6 分 4 秒）](https://youtu.be/ro7JJDwRirE)：從四筆告警到寫入 Excel，以及一次模型判錯被程式擋下的過程。
+
 ## 專案摘要
 
 | 項目 | 說明 |

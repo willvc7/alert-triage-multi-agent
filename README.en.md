@@ -6,6 +6,10 @@ When alerts pile up, the on-call engineer has to compare environments, arrival t
 
 All alerts and service names are simulated. This prototype was built while taking part in Microsoft Agent-A-Thon Level 3 (Architect). It runs locally and is not a production system.
 
+[![Demo video: the AI said "pass", the code blocked it](docs/video_cover.png)](https://youtu.be/ro7JJDwRirE)
+
+[Demo video (in Mandarin, 6 min 4 s)](https://youtu.be/ro7JJDwRirE): from four alerts to the Excel handoff, including a wrong model answer blocked by code.
+
 ## Summary
 
 | Item | Description |
