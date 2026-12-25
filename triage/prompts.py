@@ -1,4 +1,7 @@
-"""送給三個 Agent 的訊息範本（Agent 的系統指示另外設定在 Foundry）。"""
+"""送給各 Agent 的訊息範本：三個分工 Agent，加上對照用的單一 Agent。
+
+系統指示不在這裡，定義在 agents/definitions.json，由 setup_agents.py 寫到 Foundry。
+"""
 
 import json
 

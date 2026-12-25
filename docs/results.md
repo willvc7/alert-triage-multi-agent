@@ -94,12 +94,11 @@ c1 的 A04 依賴表寫「共用基礎設施尚未盤點；不能排除間接關
 
 ## 4. 截圖
 
-`r2_` 是 2026-12-09 實際執行時擷取的終端機與 Excel 畫面；`r3_` 是 2026-12-13 的畫面：把 2026-12-10 呼叫模型取得的回覆，用現行程式重放。
+匯出、阻擋與 Excel 畫面是把先前呼叫模型取得的回覆，用現行程式重放：`r3_` 用 2026-12-10 的回覆，`r4_` 用 2026-12-13 的回覆。`r4_d` 是實際執行測試的畫面。
 
 | 檔案 | 內容 |
 | --- | --- |
-| [`r2_a_pass_export_dedupe.png`](screenshots/r2_a_pass_export_dedupe.png) | 審核通過、匯出 4 筆、再跑不重複（舊版面，現在「程式提醒」是獨立欄位） |
+| [`r4_a_pass_export_dedupe.png`](screenshots/r4_a_pass_export_dedupe.png) | 匯出 4 筆、再跑不重複 |
 | [`r3_blocked_wrong_category.png`](screenshots/r3_blocked_wrong_category.png) | 模型分類錯誤被程式擋下，匯出遭拒 |
-| [`r2_c_correction_path.png`](screenshots/r2_c_correction_path.png) | 注入錯誤分組的審核結果與統計 |
-| [`r2_d_offline_tests.png`](screenshots/r2_d_offline_tests.png) | 離線測試通過（當時 39 項，現為 85 項） |
-| [`r2_e_excel_new_columns.png`](screenshots/r2_e_excel_new_columns.png) | 匯出的 Excel（當時 12 欄，現為 13 欄） |
+| [`r4_d_offline_tests.png`](screenshots/r4_d_offline_tests.png) | 離線測試 85 項通過 |
+| [`r4_e_excel_export.png`](screenshots/r4_e_excel_export.png) | 匯出的 Excel |
